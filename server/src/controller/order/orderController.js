@@ -1,13 +1,10 @@
 const Order = require("../../model/orderModel");
+const Cart = require("../../model/cartModel");
+
+const VALID_TYPES = ["sticker", "pack", "poster", "clothing"];
 
 const shapeOrder = async (o) => {
   const items = await Order.findItemsByOrder(o.id);
-  const productIds = items.map((i) => i.product_id).filter(Boolean);
-  const packIds = items.map((i) => i.pack_id).filter(Boolean);
-  const products = await Order.getProductsByIds(productIds);
-  const packs = await Order.getPacksByIds(packIds);
-  const pMap = Object.fromEntries(products.map((p) => [p.id, p]));
-  const packMap = Object.fromEntries(packs.map((p) => [p.id, p]));
   return {
     _id: o.id,
     id: o.id,
@@ -22,32 +19,67 @@ const shapeOrder = async (o) => {
     createdAt: o.created_at,
     updatedAt: o.updated_at,
     items: items.map((i) => ({
-      product: i.product_id
-        ? pMap[i.product_id]
-          ? {
-              _id: pMap[i.product_id].id,
-              id: pMap[i.product_id].id,
-              productName: pMap[i.product_id].product_name,
-              productImage: pMap[i.product_id].product_image,
-              productPrice: Number(pMap[i.product_id].product_price),
-            }
-          : null
-        : null,
-      pack: i.pack_id
-        ? packMap[i.pack_id]
-          ? {
-              _id: packMap[i.pack_id].id,
-              id: packMap[i.pack_id].id,
-              packName: packMap[i.pack_id].pack_name,
-              packImage: packMap[i.pack_id].pack_image,
-              packPrice: Number(packMap[i.pack_id].pack_price),
-            }
-          : null
-        : null,
+      itemType: i.item_type,
+      itemId: i.item_id,
+      variantId: i.variant_id,
+      name: i.item_name,
+      image: i.item_image,
+      variantLabel: i.variant_label || "",
       quantity: i.quantity,
       price: Number(i.price),
     })),
   };
+};
+
+/** Merges each client line with the live catalog (authoritative price, name, stock). */
+const buildOrderItems = async (items) => {
+  const built = [];
+  for (const raw of items) {
+    const itemType = raw.itemType;
+    const itemId = Number(raw.itemId);
+    const variantId =
+      raw.variantId === undefined || raw.variantId === null || raw.variantId === ""
+        ? null
+        : Number(raw.variantId);
+    const quantity = Number(raw.quantity) || 1;
+
+    if (!VALID_TYPES.includes(itemType) || !Number.isInteger(itemId) || itemId <= 0) {
+      throw new Error("One of the ordered items is invalid");
+    }
+
+    const resolved = await Cart.resolveLine(itemType, itemId, variantId);
+    if (!resolved) {
+      throw new Error("One of the ordered items is no longer available");
+    }
+    if (resolved.status === "unavailable") {
+      throw new Error(`${resolved.name} is no longer available`);
+    }
+    if (resolved.stock < quantity) {
+      throw new Error(`Only ${resolved.stock} left of ${resolved.name}`);
+    }
+
+    const variantLabel = raw.variantLabel || "";
+    built.push({
+      itemType,
+      itemId,
+      variantId: resolved.variantId,
+      name: resolved.name,
+      image: resolved.image,
+      variantLabel,
+      quantity,
+      price: resolved.price,
+    });
+  }
+
+  // Recompute the total server-side so a tampered client can't set its own price.
+  const totalAmount = built.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  return { items: built, totalAmount };
+};
+
+const variantLabelFromPayload = (raw) => {
+  if (raw.variantLabel) return String(raw.variantLabel);
+  const parts = [raw.size, raw.color].filter((p) => p !== undefined && p !== null && p !== "");
+  return parts.join(" / ");
 };
 
 exports.createOrder = async (req, res) => {
@@ -58,19 +90,24 @@ exports.createOrder = async (req, res) => {
       customerEmail,
       deliveryAddress,
       items,
-      totalAmount,
       paymentMethod,
     } = req.body;
-    if (
-      !customerName ||
-      !customerPhone ||
-      !deliveryAddress ||
-      !items ||
-      items.length === 0 ||
-      !totalAmount
-    ) {
+    if (!customerName || !customerPhone || !deliveryAddress) {
       return res.status(400).json({ message: "Please provide all required details" });
     }
+    if (!items || !items.length) {
+      return res.status(400).json({ message: "Your cart is empty" });
+    }
+
+    const normalised = items.map((raw) => ({
+      ...raw,
+      itemType: raw.itemType || (raw.pack ? "pack" : raw.poster ? "poster" : raw.clothing ? "clothing" : "sticker"),
+      itemId: raw.itemId ?? raw.product ?? raw.pack ?? raw.poster ?? raw.clothing,
+      variantLabel: variantLabelFromPayload(raw),
+    }));
+
+    const { items: built, totalAmount } = await buildOrderItems(normalised);
+
     const order = await Order.create(
       {
         user_id: req.user ? req.user.id : null,
@@ -81,12 +118,17 @@ exports.createOrder = async (req, res) => {
         total_amount: totalAmount,
         payment_method: paymentMethod,
       },
-      items
+      built
     );
     const shaped = await shapeOrder(order);
     res.status(201).json({ message: "Order placed successfully", data: shaped });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    const known = [
+      "is no longer available",
+      "left of",
+      "is invalid",
+    ].some((fragment) => error.message.includes(fragment));
+    res.status(known ? 400 : 500).json({ message: error.message });
   }
 };
 

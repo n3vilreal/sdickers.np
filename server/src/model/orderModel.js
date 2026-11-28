@@ -1,13 +1,20 @@
 const knex = require("../database/knex");
 
+/**
+ * items: [{ itemType, itemId, variantId, quantity, price }]
+ * name/image are snapshotted onto the line so orders survive catalog edits.
+ */
 const create = async (data, items) => {
   return knex.transaction(async (trx) => {
     const [order] = await trx("orders").insert(data).returning("*");
     if (items && items.length) {
       const rows = items.map((it) => ({
         order_id: order.id,
-        product_id: it.product || null,
-        pack_id: it.pack || null,
+        item_type: it.itemType,
+        item_id: it.itemId,
+        variant_id: it.variantId ?? null,
+        item_name: it.name || "",
+        item_image: it.image || "",
         quantity: it.quantity,
         price: it.price,
       }));
@@ -35,12 +42,6 @@ const updateStatus = (id, status) =>
 
 const remove = (id) => knex("orders").where({ id }).del();
 
-const getProductsByIds = (ids) =>
-  ids.length ? knex("products").whereIn("id", ids) : Promise.resolve([]);
-
-const getPacksByIds = (ids) =>
-  ids.length ? knex("packs").whereIn("id", ids) : Promise.resolve([]);
-
 module.exports = {
   create,
   findMyOrders,
@@ -50,6 +51,4 @@ module.exports = {
   findByPhoneAndUser,
   updateStatus,
   remove,
-  getProductsByIds,
-  getPacksByIds,
 };

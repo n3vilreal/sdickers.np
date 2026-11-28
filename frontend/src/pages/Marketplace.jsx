@@ -53,7 +53,7 @@ export default function Marketplace() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { productId: id, quantity: 1 });
+      await api.post("/cart/add", { itemType: "sticker", itemId: id, quantity: 1 });
       alert("Added to cart!");
     } catch (error) {
       alert(error.response?.data?.message || "Could not add to cart");

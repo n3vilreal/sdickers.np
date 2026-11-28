@@ -32,7 +32,7 @@ export default function Packs() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { packId: id, quantity: 1 });
+      await api.post("/cart/add", { itemType: "pack", itemId: id, quantity: 1 });
       alert("Pack added to cart!");
     } catch (error) {
       alert(error.response?.data?.message || "Could not add to cart");

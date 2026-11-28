@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
-const PLACEHOLDER =
-  "https://placehold.co/120x120/181818/00ff66?text=Sticker";
-const PACK_PLACEHOLDER =
-  "https://placehold.co/120x120/181818/00ff66?text=Pack";
+import { cartEntry, isValidCartItem, TYPE_META, typePlaceholder } from "../cart";
 export default function Cart() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
@@ -25,24 +22,31 @@ export default function Cart() {
   }, []);
   const updateQty = async (item, quantity) => {
     if (quantity < 1) return;
+    const entry = cartEntry(item);
+    if (!entry) return;
     try {
-      if (item.pack) {
-        await api.patch(`/cart/update/pack/${item.pack._id}`, { quantity });
-      } else {
-        await api.patch(`/cart/update/${item.product._id}`, { quantity });
-      }
+      await api.patch("/cart/line", {
+        itemType: entry.itemType,
+        itemId: entry.itemId,
+        variantId: entry.variantId,
+        quantity,
+      });
       fetchCart();
     } catch (error) {
       alert(error.response?.data?.message || "Could not update quantity");
     }
   };
   const removeItem = async (item) => {
+    const entry = cartEntry(item);
+    if (!entry) return;
     try {
-      if (item.pack) {
-        await api.delete(`/cart/remove/pack/${item.pack._id}`);
-      } else {
-        await api.delete(`/cart/remove/${item.product._id}`);
-      }
+      await api.delete("/cart/line", {
+        data: {
+          itemType: entry.itemType,
+          itemId: entry.itemId,
+          variantId: entry.variantId,
+        },
+      });
       fetchCart();
     } catch (error) {
       alert(error.response?.data?.message || "Could not remove item");
@@ -57,11 +61,11 @@ export default function Cart() {
       alert(error.response?.data?.message || "Could not clear cart");
     }
   };
-  const validItems = items.filter((item) => item.product || item.pack);
-  const itemPrice = (item) =>
-    item.pack ? item.pack.packPrice : item.product.productPrice;
-  const itemTotal = (item) => itemPrice(item) * item.quantity;
-  const total = validItems.reduce((sum, item) => sum + itemTotal(item), 0);
+  const validItems = items.filter(isValidCartItem);
+  const total = validItems.reduce(
+    (sum, item) => sum + cartEntry(item).price * item.quantity,
+    0,
+  );
   if (loading) {
     return (
       <div className="w-screen min-h-screen bg-[#111111] flex items-center justify-center text-[#8a8a8a]">
@@ -79,15 +83,16 @@ export default function Cart() {
             onClick={() => navigate("/marketplace")}
             className="h-10 px-6 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer"
           >
-            BROWSE STICKERS
+            BROWSE THE SHOP
           </button>
         </div>
       ) : (
         <div className="flex flex-col lg:flex-row gap-10">
           <div className="flex-1 flex flex-col gap-4">
             {validItems.map((item) => {
-              const isPack = !!item.pack;
-              const entry = isPack ? item.pack : item.product;
+              const entry = cartEntry(item);
+              const meta = TYPE_META[entry.itemType] || {};
+              const placeholder = typePlaceholder(entry.itemType);
               return (
                 <div
                   key={item.id}
@@ -95,31 +100,32 @@ export default function Cart() {
                 >
                   <div className="w-24 h-24 bg-white rounded-xl flex items-center justify-center p-2 flex-shrink-0 relative">
                     <img
-                      src={entry.productImage || entry.packImage || (isPack ? PACK_PLACEHOLDER : PLACEHOLDER)}
-                      alt={isPack ? entry.packName : entry.productName}
+                      src={entry.image || placeholder}
+                      alt={entry.name}
                       onError={(e) => {
-                        e.currentTarget.src = isPack ? PACK_PLACEHOLDER : PLACEHOLDER;
+                        e.currentTarget.src = placeholder;
                       }}
                       className="w-full h-full object-contain"
                     />
                   </div>
                   <div className="flex-1">
                     <div
-                      className="text-white font-semibold cursor-pointer hover:text-[#00ff66] flex items-center gap-2"
-                      onClick={() => navigate(isPack ? `/pack/${entry._id}` : `/product/${entry._id}`)}
+                      className="text-white font-semibold cursor-pointer hover:text-[#00ff66] flex items-center gap-2 flex-wrap"
+                      onClick={() => navigate(entry.detailPath)}
                     >
-                      {isPack ? entry.packName : entry.productName}
-                      {isPack && (
+                      {entry.name}
+                      {meta.badge && (
                         <span className="bg-[#00ff66] text-black text-[9px] font-bold px-2 py-0.5 rounded-full">
-                          PACK
+                          {meta.badge}
                         </span>
                       )}
                     </div>
                     <div className="text-xs text-[#8a8a8a] uppercase">
-                      {isPack ? "Sticker Pack" : entry.productCategory}
+                      {entry.subLabel}
+                      {entry.variantLabel ? ` · ${entry.variantLabel}` : ""}
                     </div>
                     <div className="text-[#00ff66] font-bold mt-1">
-                      Rs. {itemPrice(item)}
+                      Rs. {entry.price}
                     </div>
                   </div>
                   <div className="flex items-center border border-[#2e2e2e] rounded-lg">

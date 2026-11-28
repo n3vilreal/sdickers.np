@@ -1,8 +1,9 @@
 import React from 'react'
+import { useNavigate } from "react-router-dom"
 import { FaInstagram } from "react-icons/fa"
 import { FaTiktok } from "react-icons/fa"
-export default function
-() {
+export default function Footer() {
+  const navigate = useNavigate();
   return (
     <div className='w-screen flex flex-col justify-center items-center bg-black py-6 gap-y-6'>
         <div className='w-full sm:w-[70%] grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-6 px-6 sm:px-0 justify-items-center sm:justify-items-start'>

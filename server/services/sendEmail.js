@@ -8,7 +8,7 @@ const sendEmail = async (options)=>{
         },
     });
     const mailoptions={
-        from:"Sdickers <sdickers.np@gmail.com>",
+        from:`Merci Nepal <${process.env.EMAIL_USER || "merci.np@gmail.com"}>`,
         to: options.email,
         subject:options.subject,
         text:options.message,

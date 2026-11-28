@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 import { getUser } from "../auth";
+import { cartEntry, isValidCartItem, TYPE_META } from "../cart";
 export default function Checkout() {
   const navigate = useNavigate();
   const user = getUser();
@@ -19,7 +20,7 @@ export default function Checkout() {
   const fetchCart = async () => {
     try {
       const res = await api.get("/cart");
-      setItems((res.data.data?.items || []).filter((i) => i.product || i.pack));
+      setItems((res.data.data?.items || []).filter(isValidCartItem));
     } catch (error) {
       console.log(error);
     } finally {
@@ -33,10 +34,8 @@ export default function Checkout() {
       .then((res) => setPaymentSettings(res.data.data || []))
       .catch(() => {});
   }, []);
-  const itemPrice = (item) =>
-    item.pack ? item.pack.packPrice : item.product.productPrice;
   const total = items.reduce(
-    (sum, item) => sum + itemPrice(item) * item.quantity,
+    (sum, item) => sum + cartEntry(item).price * item.quantity,
     0,
   );
   const selectedPayment = paymentSettings.find(
@@ -50,25 +49,21 @@ export default function Checkout() {
     if (items.length === 0) {
       return alert("Your cart is empty.");
     }
-    const orderItems = items.map((item) =>
-      item.pack
-        ? {
-            pack: item.pack._id,
-            quantity: item.quantity,
-            price: item.pack.packPrice,
-          }
-        : {
-            product: item.product._id,
-            quantity: item.quantity,
-            price: item.product.productPrice,
-          }
-    );
+    const orderItems = items.map((item) => {
+      const entry = cartEntry(item);
+      return {
+        itemType: entry.itemType,
+        itemId: entry.itemId,
+        variantId: entry.variantId,
+        variantLabel: entry.variantLabel,
+        quantity: item.quantity,
+      };
+    });
     try {
       setPlacing(true);
       await api.post("/order", {
         ...form,
         items: orderItems,
-        totalAmount: total,
       });
       await api.delete("/cart/clear");
       alert("Order placed successfully!");
@@ -185,22 +180,26 @@ export default function Checkout() {
         <div className="w-full lg:w-80 bg-[#181818] border border-[#2e2e2e] rounded-2xl p-6 h-fit">
           <h2 className="text-white font-semibold mb-4">ORDER SUMMARY</h2>
           <div className="flex flex-col gap-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="flex justify-between text-sm text-[#8a8a8a]"
-              >
-                <span className="truncate mr-2">
-                  {item.pack
-                    ? `${item.pack.packName} (Pack)`
-                    : item.product.productName}{" "}
-                  x {item.quantity}
-                </span>
-                <span className="text-white flex-shrink-0">
-                  Rs. {itemPrice(item) * item.quantity}
-                </span>
-              </div>
-            ))}
+            {items.map((item) => {
+              const entry = cartEntry(item);
+              const meta = TYPE_META[entry.itemType] || {};
+              return (
+                <div
+                  key={item.id}
+                  className="flex justify-between text-sm text-[#8a8a8a]"
+                >
+                  <span className="truncate mr-2">
+                    {entry.name}
+                    {meta.badge ? ` (${meta.label})` : ""}
+                    {entry.variantLabel ? ` · ${entry.variantLabel}` : ""} x{" "}
+                    {item.quantity}
+                  </span>
+                  <span className="text-white flex-shrink-0">
+                    Rs. {entry.price * item.quantity}
+                  </span>
+                </div>
+              );
+            })}
           </div>
           <div className="flex justify-between text-white font-bold text-lg border-t border-[#2e2e2e] pt-4 mt-4">
             <span>Total</span>

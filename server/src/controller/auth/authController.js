@@ -84,8 +84,8 @@ exports.forgotPassword = async (req, res) => {
     await User.update(userExist[0].id, { otp: String(otp), is_otp_verified: false });
     await sendEmail({
       email,
-      subject: "Your OTP for Sdickers",
-      message: `Your OTP for Sdickers is ${otp}`,
+      subject: "Your OTP for Merci",
+      message: `Your OTP for Merci is ${otp}`,
     });
     res.status(200).json({ message: "OTP sent" });
   } catch (error) {

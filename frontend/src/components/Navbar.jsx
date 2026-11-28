@@ -51,6 +51,18 @@ export default function Navbar() {
           </li>
           <li
             className="hover:text-[#00ff66] cursor-pointer duration-500"
+            onClick={() => go("/posters")}
+          >
+            POSTERS
+          </li>
+          <li
+            className="hover:text-[#00ff66] cursor-pointer duration-500"
+            onClick={() => go("/clothing")}
+          >
+            CLOTHING
+          </li>
+          <li
+            className="hover:text-[#00ff66] cursor-pointer duration-500"
             onClick={() => go("/marketplace")}
           >
             BEST SELLERS
@@ -120,6 +132,8 @@ export default function Navbar() {
       <div className="md:hidden bg-black border-t border-[#2e2e2e] px-6 py-4 flex flex-col gap-y-4 text-sm">
         <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/marketplace")}>DROPS</span>
         <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/packs")}>PACKS</span>
+        <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/posters")}>POSTERS</span>
+        <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/clothing")}>CLOTHING</span>
         <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/marketplace")}>BEST SELLERS</span>
         {isLoggedIn() && (
           <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/orders")}>MY ORDERS</span>

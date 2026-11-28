@@ -1,11 +1,16 @@
 {
-  "name": "server",
+  "name": "merci-nepal-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Merci Nepal API",
   "main": "src/server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon src/server.js"
+    "start": "nodemon src/server.js",
+    "serve": "node src/server.js",
+    "migrate": "knex migrate:latest",
+    "migrate:rollback": "knex migrate:rollback",
+    "migrate:status": "knex migrate:list",
+    "seed": "knex seed:run"
   },
   "keywords": [],
   "author": "",
@@ -20,7 +25,6 @@
     "knex": "^3.3.0",
     "nodemailer": "^9.0.1",
     "nodemon": "^3.1.14",
-    "pg": "^8.21.0",
-    "sequelize": "^6.37.8"
+    "pg": "^8.21.0"
   }
 }

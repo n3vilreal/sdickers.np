@@ -6,6 +6,8 @@ const links = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/products", label: "Products" },
   { to: "/admin/packs", label: "Packs" },
+  { to: "/admin/posters", label: "Posters" },
+  { to: "/admin/clothing", label: "Clothing" },
   { to: "/admin/users", label: "Users" },
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/payments", label: "Payments" },

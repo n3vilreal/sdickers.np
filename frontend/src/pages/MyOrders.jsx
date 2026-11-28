@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import { TYPE_META, typePlaceholder } from "../cart";
 const statusColor = {
   Pending: "text-yellow-400",
   Confirmed: "text-blue-400",
@@ -46,7 +47,7 @@ export default function MyOrders() {
             onClick={() => navigate("/marketplace")}
             className="h-10 px-6 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer"
           >
-            BROWSE STICKERS
+            BROWSE THE SHOP
           </button>
         </div>
       ) : (
@@ -69,21 +70,54 @@ export default function MyOrders() {
                   {order.orderStatus}
                 </span>
               </div>
-              <div className="mt-3 flex flex-col gap-1">
-                {order.items.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex justify-between text-sm text-[#8a8a8a]"
-                  >
-                    <span>
-                      {item.pack
-                        ? `${item.pack.packName} (Pack)`
-                        : item.product?.productName || "Sticker"}{" "}
-                      x {item.quantity}
-                    </span>
-                    <span className="text-white">Rs. {item.price}</span>
-                  </div>
-                ))}
+              <div className="mt-3 flex flex-col gap-2">
+                {order.items.map((item, idx) => {
+                  const meta = TYPE_META[item.itemType] || {};
+                  const placeholder = typePlaceholder(item.itemType);
+                  return (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 text-sm text-[#8a8a8a]"
+                    >
+                      <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center p-1 flex-shrink-0">
+                        <img
+                          src={item.image || placeholder}
+                          alt={item.name}
+                          onError={(e) => {
+                            e.currentTarget.src = placeholder;
+                          }}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <span className="flex-1 min-w-0">
+                        <span className="text-white font-semibold truncate block">
+                          {item.name}
+                          {meta.badge === "PACK" && (
+                            <span className="bg-[#00ff66] text-black text-[9px] font-bold px-2 py-0.5 rounded-full ml-2">
+                              PACK
+                            </span>
+                          )}
+                          {meta.badge === "POSTER" && (
+                            <span className="bg-[#00ff66] text-black text-[9px] font-bold px-2 py-0.5 rounded-full ml-2">
+                              POSTER
+                            </span>
+                          )}
+                          {meta.badge === "MERCH" && (
+                            <span className="bg-[#00ff66] text-black text-[9px] font-bold px-2 py-0.5 rounded-full ml-2">
+                              MERCH
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[10px] uppercase">
+                          {item.variantLabel || meta.label} · x {item.quantity}
+                        </span>
+                      </span>
+                      <span className="text-white flex-shrink-0">
+                        Rs. {item.price * item.quantity}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex justify-between border-t border-[#2e2e2e] mt-3 pt-3">
                 <span className="text-xs text-[#8a8a8a]">

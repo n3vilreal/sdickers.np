@@ -37,7 +37,7 @@ export default function ProductDetail() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { productId: id, quantity });
+      await api.post("/cart/add", { itemType: "sticker", itemId: id, quantity });
       alert("Added to cart!");
     } catch (error) {
       alert(error.response?.data?.message || "Could not add to cart");
@@ -49,7 +49,7 @@ export default function ProductDetail() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { productId: id, quantity });
+      await api.post("/cart/add", { itemType: "sticker", itemId: id, quantity });
       navigate("/cart");
     } catch (error) {
       alert(error.response?.data?.message || "Could not proceed");

@@ -1,23 +1,35 @@
 import React, { useEffect, useState } from "react";
 import api from "../../api";
 export default function AdminDashboard() {
-  const [stats, setStats] = useState({ products: 0, users: 0, orders: 0, packs: 0 });
+  const [stats, setStats] = useState({
+    products: 0,
+    users: 0,
+    orders: 0,
+    packs: 0,
+    posters: 0,
+    clothing: 0,
+  });
   const [revenue, setRevenue] = useState(0);
   const [recent, setRecent] = useState([]);
   useEffect(() => {
     (async () => {
       try {
-        const [productsRes, usersRes, ordersRes, packsRes] = await Promise.all([
-          api.get("/products"),
-          api.get("/users"),
-          api.get("/orders"),
-          api.get("/packs"),
-        ]);
+        const [productsRes, usersRes, ordersRes, packsRes, postersRes, clothingRes] =
+          await Promise.all([
+            api.get("/products"),
+            api.get("/users"),
+            api.get("/orders"),
+            api.get("/packs"),
+            api.get("/posters"),
+            api.get("/clothing"),
+          ]);
         setStats({
           products: productsRes.data.total ?? productsRes.data.data.length,
           users: usersRes.data.total ?? usersRes.data.data.length,
           orders: ordersRes.data.total ?? ordersRes.data.data.length,
           packs: packsRes.data.total ?? packsRes.data.data.length,
+          posters: postersRes.data.total ?? postersRes.data.data.length,
+          clothing: clothingRes.data.total ?? clothingRes.data.data.length,
         });
         const orders = ordersRes.data.data;
         setRevenue(orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0));
@@ -30,9 +42,11 @@ export default function AdminDashboard() {
   return (
     <div>
       <h1 className="text-3xl font-bold text-white mb-8">Dashboard</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
         <StatCard label="Products" value={stats.products} />
         <StatCard label="Packs" value={stats.packs} />
+        <StatCard label="Posters" value={stats.posters} />
+        <StatCard label="Clothing" value={stats.clothing} />
         <StatCard label="Users" value={stats.users} />
         <StatCard label="Orders" value={stats.orders} />
         <StatCard label="Revenue" value={`Rs. ${revenue}`} />

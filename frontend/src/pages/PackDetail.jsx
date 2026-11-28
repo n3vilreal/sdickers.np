@@ -34,7 +34,7 @@ export default function PackDetail() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { packId: id, quantity });
+      await api.post("/cart/add", { itemType: "pack", itemId: id, quantity });
       alert("Pack added to cart!");
     } catch (error) {
       alert(error.response?.data?.message || "Could not add to cart");
@@ -46,7 +46,7 @@ export default function PackDetail() {
       return navigate("/login");
     }
     try {
-      await api.post("/cart/add", { packId: id, quantity });
+      await api.post("/cart/add", { itemType: "pack", itemId: id, quantity });
       navigate("/cart");
     } catch (error) {
       alert(error.response?.data?.message || "Could not proceed");

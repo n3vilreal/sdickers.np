@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../../api";
+import { TYPE_META, typePlaceholder } from "../../cart";
 const STATUSES = [
   "Pending",
   "Confirmed",
@@ -8,10 +9,6 @@ const STATUSES = [
   "Delivered",
   "Cancelled",
 ];
-const PLACEHOLDER =
-  "https://placehold.co/120x120/181818/00ff66?text=Sticker";
-const PACK_PLACEHOLDER =
-  "https://placehold.co/120x120/181818/00ff66?text=Pack";
 const orderCode = (o) =>
   `#${String(o._id).padStart(6, "0").slice(-6).toUpperCase()}`;
 export default function AdminOrders() {
@@ -174,14 +171,10 @@ export default function AdminOrders() {
                             </div>
                             <div className="flex flex-col gap-3">
                               {o.items.map((item, idx) => {
-                                const isPack = !!item.pack;
-                                const entry = isPack ? item.pack : item.product;
-                                const name = isPack
-                                  ? item.pack?.packName
-                                  : item.product?.productName;
-                                const image = isPack
-                                  ? item.pack?.packImage
-                                  : item.product?.productImage;
+                                const meta = TYPE_META[item.itemType] || {};
+                                const placeholder = typePlaceholder(
+                                  item.itemType,
+                                );
                                 return (
                                   <div
                                     key={idx}
@@ -189,26 +182,26 @@ export default function AdminOrders() {
                                   >
                                     <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center p-1 flex-shrink-0">
                                       <img
-                                        src={image || (isPack ? PACK_PLACEHOLDER : PLACEHOLDER)}
-                                        alt={name || "Sticker"}
+                                        src={item.image || placeholder}
+                                        alt={item.name || meta.label}
                                         onError={(e) => {
-                                          e.currentTarget.src = isPack ? PACK_PLACEHOLDER : PLACEHOLDER;
+                                          e.currentTarget.src = placeholder;
                                         }}
                                         className="w-full h-full object-contain"
                                       />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <div className="text-white font-semibold text-sm truncate">
-                                        {name || "Sticker"}
-                                        {isPack && (
+                                        {item.name || meta.label}
+                                        {meta.badge && (
                                           <span className="bg-[#00ff66] text-black text-[9px] font-bold px-2 py-0.5 rounded-full ml-2">
-                                            PACK
+                                            {meta.badge}
                                           </span>
                                         )}
                                       </div>
-                                      {!isPack && item.product?.productCategory && (
-                                        <div className="text-[10px] text-[#515151] uppercase">
-                                          {item.product.productCategory}
+                                      {item.variantLabel && (
+                                        <div className="text-[10px] text-[#8a8a8a] uppercase">
+                                          {item.variantLabel}
                                         </div>
                                       )}
                                       <div className="text-xs text-[#8a8a8a] mt-1">
