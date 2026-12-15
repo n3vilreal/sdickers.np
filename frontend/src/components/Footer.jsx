@@ -1,9 +1,7 @@
 import React from 'react'
-import { useNavigate } from "react-router-dom"
 import { FaInstagram } from "react-icons/fa"
 import { FaTiktok } from "react-icons/fa"
 export default function Footer() {
-  const navigate = useNavigate();
   return (
     <div className='w-screen flex flex-col justify-center items-center bg-black py-6 gap-y-6'>
         <div className='w-full sm:w-[70%] grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-6 px-6 sm:px-0 justify-items-center sm:justify-items-start'>
@@ -43,10 +41,10 @@ export default function Footer() {
         <div className='w-full sm:w-[70%] flex flex-col sm:flex-row justify-center sm:justify-between items-center gap-y-4 text-xs px-6 sm:px-0'>
             <span className='text-[#8a8a8a]'>Kathmandu, Nepal</span>
             <div className='flex gap-x-4'>
-                <div className='h-[30px] w-[30px] border-1 border-[#8a8a8a] rounded-full flex justify-center items-center text-white text-[15px]'>
+                <div className='h-[30px] w-[30px] border border-[#8a8a8a] rounded-full flex justify-center items-center text-white text-[15px]'>
                     <FaInstagram/>
                 </div>
-                <div className='h-[30px] w-[30px] border-1 border-[#8a8a8a] rounded-full flex justify-center items-center text-white text-[15px]'>
+                <div className='h-[30px] w-[30px] border border-[#8a8a8a] rounded-full flex justify-center items-center text-white text-[15px]'>
                     <FaTiktok/>
                 </div>
             </div>

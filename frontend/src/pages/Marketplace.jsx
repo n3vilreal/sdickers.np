@@ -35,7 +35,7 @@ export default function Marketplace() {
 
   const visible = products.filter((p) => {
     if (category !== "all" && p.productCategory !== category) return false;
-    if (category === "all" && p.productStatus === "unavailable") return false;
+    if (p.productStatus === "unavailable") return false;
     return true;
   });
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "../api";
 import { getUser, isLoggedIn, isAdmin, logout } from "../auth";
 import { FaSearch, FaShoppingCart, FaBars, FaTimes } from "react-icons/fa";
@@ -15,7 +15,8 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       await api.post("/logout");
-    } catch (error) {
+    } catch {
+      // Clear the local session even when the server is unreachable.
     }
     logout();
     setUser(null);

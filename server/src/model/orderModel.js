@@ -15,6 +15,7 @@ const create = async (data, items) => {
         variant_id: it.variantId ?? null,
         item_name: it.name || "",
         item_image: it.image || "",
+        variant_label: it.variantLabel || "",
         quantity: it.quantity,
         price: it.price,
       }));

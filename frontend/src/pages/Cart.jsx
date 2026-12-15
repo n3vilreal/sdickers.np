@@ -37,14 +37,14 @@ export default function Cart() {
     }
   };
   const removeItem = async (item) => {
-    const entry = cartEntry(item);
-    if (!entry) return;
+    const entry = cartEntry(item) || item;
+    if (!entry.itemType || !entry.itemId) return;
     try {
       await api.delete("/cart/line", {
         data: {
           itemType: entry.itemType,
           itemId: entry.itemId,
-          variantId: entry.variantId,
+          variantId: entry.variantId ?? null,
         },
       });
       fetchCart();
@@ -62,6 +62,7 @@ export default function Cart() {
     }
   };
   const validItems = items.filter(isValidCartItem);
+  const invalidItems = items.filter((item) => !isValidCartItem(item));
   const total = validItems.reduce(
     (sum, item) => sum + cartEntry(item).price * item.quantity,
     0,
@@ -76,7 +77,7 @@ export default function Cart() {
   return (
     <div className="w-screen min-h-screen bg-[#111111] py-12 px-6 md:px-24">
       <h1 className="text-3xl font-bold text-white mb-8">YOUR CART</h1>
-      {validItems.length === 0 ? (
+      {items.length === 0 ? (
         <div className="flex flex-col items-start gap-4">
           <span className="text-[#8a8a8a] text-sm">Your cart is empty.</span>
           <button
@@ -154,6 +155,22 @@ export default function Cart() {
                 </div>
               );
             })}
+            {invalidItems.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-4 bg-[#181818] border border-[#2e2e2e] rounded-2xl p-4"
+              >
+                <span className="text-[#8a8a8a] text-sm">
+                  This item is no longer available.
+                </span>
+                <button
+                  onClick={() => removeItem(item)}
+                  className="text-red-500 text-xs font-semibold cursor-pointer hover:underline"
+                >
+                  REMOVE
+                </button>
+              </div>
+            ))}
             <button
               onClick={clearCart}
               className="self-start text-xs text-[#8a8a8a] hover:text-red-500 cursor-pointer mt-2"

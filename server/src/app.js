@@ -18,7 +18,9 @@ app.use(
       if (!origin || allowedOrigins.includes(origin) || isPreviewOrigin(origin)) {
         return callback(null, true);
       }
-      callback(new Error("Not allowed by CORS"));
+      const error = new Error("Not allowed by CORS");
+      error.status = 403;
+      callback(error);
     },
     credentials: true,
   }),
@@ -78,6 +80,13 @@ app.get("/", (req, res) => {
 app.use((req, res) => {
   res.status(404).json({
     message: "Route not found",
+  });
+});
+
+app.use((error, req, res, next) => {
+  const status = error.status || 500;
+  res.status(status).json({
+    message: status === 500 ? "Internal server error" : error.message,
   });
 });
 

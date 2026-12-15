@@ -34,19 +34,25 @@ const probe = async () => {
 
 const createAdminIfMissing = async () => {
   if (bootstrapped) return;
-  bootstrapped = true;
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.error("ADMIN_EMAIL and ADMIN_PASSWORD are required to create the admin account.");
+    return;
+  }
   try {
-    const found = await User.findByEmail(process.env.ADMIN_EMAIL);
+    const found = await User.findByEmail(email);
     if (!found.some((u) => u.role === "admin")) {
       await User.create({
-        user_email: process.env.ADMIN_EMAIL,
-        user_password: bcrypt.hashSync(process.env.ADMIN_PASSWORD, 10),
-        user_phone_number: process.env.ADMIN_PHONE,
-        user_name: process.env.ADMIN_USERNAME,
+        user_email: email,
+        user_password: bcrypt.hashSync(password, 10),
+        user_phone_number: process.env.ADMIN_PHONE || "",
+        user_name: process.env.ADMIN_USERNAME || "Admin",
         role: "admin",
       });
-      console.log(`Admin account created for ${process.env.ADMIN_EMAIL}`);
+      console.log(`Admin account created for ${email}`);
     }
+    bootstrapped = true;
   } catch (error) {
     // The usual cause is that migrations have not been run yet.
     console.error("Could not check or create the admin account.");

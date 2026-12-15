@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 import LeftImage from "../assets/images/signup-left.png";
 export default function Signup() {
   const navigate = useNavigate();
-  const bgImage ={LeftImage};
   const [formData, setFormData] = useState({
     username: "",
     email: "",

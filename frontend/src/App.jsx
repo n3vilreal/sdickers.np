@@ -2,7 +2,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import LandingPage from './pages/LandingPage'
 import './App.css'
-import { Routes, Route } from "react-router-dom"
+import { Routes, Route, useLocation } from "react-router-dom"
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Marketplace from './pages/Marketplace'
@@ -27,9 +27,11 @@ import AdminPosters from './pages/admin/AdminPosters'
 import AdminClothing from './pages/admin/AdminClothing'
 import AdminPayments from './pages/admin/AdminPayments'
 function App() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith("/admin");
   return (
     <>
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
@@ -84,7 +86,7 @@ function App() {
           <Route path="payments" element={<AdminPayments />} />
         </Route>
       </Routes>
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </>
   )
 }

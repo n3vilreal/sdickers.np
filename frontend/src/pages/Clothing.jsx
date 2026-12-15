@@ -192,7 +192,7 @@ export default function Clothing() {
                         ? `Sizes: ${sizes.join(" · ")}`
                         : ""
                     }
-                    onAddToCart={outOfStock ? undefined : addToCart}
+                    onAddToCart={outOfStock || variants.length ? undefined : addToCart}
                   />
                 );
               })}

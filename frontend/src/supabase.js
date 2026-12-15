@@ -3,12 +3,19 @@ import { createClient } from "@supabase/supabase-js";
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// createClient throws when the URL/key are missing. Defer the failure to the
+// actual upload so the rest of the site still works before Supabase is set up.
+export const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
 
 const BUCKET = "product-images";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export const uploadProductImage = async (file) => {
+  if (!supabase) {
+    throw new Error("Image upload is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
+  }
   if (!file) return "";
   if (!file.type.startsWith("image/")) {
     throw new Error("Please select an image file (jpg, png, webp)");

@@ -2,6 +2,8 @@ const Order = require("../../model/orderModel");
 const Cart = require("../../model/cartModel");
 
 const VALID_TYPES = ["sticker", "pack", "poster", "clothing"];
+const VALID_STATUSES = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"];
+const VALID_PAYMENT_METHODS = ["Cash on Delivery", "eSewa", "Khalti"];
 
 const shapeOrder = async (o) => {
   const items = await Order.findItemsByOrder(o.id);
@@ -41,8 +43,11 @@ const buildOrderItems = async (items) => {
       raw.variantId === undefined || raw.variantId === null || raw.variantId === ""
         ? null
         : Number(raw.variantId);
-    const quantity = Number(raw.quantity) || 1;
+    const quantity = Number(raw.quantity);
 
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new Error("Item quantity is invalid");
+    }
     if (!VALID_TYPES.includes(itemType) || !Number.isInteger(itemId) || itemId <= 0) {
       throw new Error("One of the ordered items is invalid");
     }
@@ -97,6 +102,9 @@ exports.createOrder = async (req, res) => {
     }
     if (!items || !items.length) {
       return res.status(400).json({ message: "Your cart is empty" });
+    }
+    if (paymentMethod && !VALID_PAYMENT_METHODS.includes(paymentMethod)) {
+      return res.status(400).json({ message: "Invalid payment method" });
     }
 
     const normalised = items.map((raw) => ({
@@ -165,6 +173,9 @@ exports.getSingleOrder = async (req, res) => {
 exports.updateOrderStatus = async (req, res) => {
   try {
     const { orderStatus } = req.body;
+    if (!VALID_STATUSES.includes(orderStatus)) {
+      return res.status(400).json({ message: "Invalid order status" });
+    }
     const [updated] = await Order.updateStatus(req.params.id, orderStatus);
     if (!updated) return res.status(404).json({ message: "Order not found" });
     res.status(200).json({ message: "Order status updated", data: await shapeOrder(updated) });

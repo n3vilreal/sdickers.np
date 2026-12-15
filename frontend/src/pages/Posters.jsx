@@ -155,7 +155,7 @@ export default function Posters() {
                       ? `${variants.length} size${variants.length === 1 ? "" : "s"} available`
                       : ""
                   }
-                  onAddToCart={outOfStock ? undefined : addToCart}
+                  onAddToCart={outOfStock || variants.length ? undefined : addToCart}
                 />
               );
             })}

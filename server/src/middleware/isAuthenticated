@@ -2,7 +2,8 @@ const User = require("../model/userModel");
 const jwt = require("jsonwebtoken");
 const { promisify } = require("util");
 const isAuthenticated = async (req, res, next) => {
-  const token = req.headers.authorization;
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : header;
   if (!token) {
     return res.status(403).json({
       message: "Please login"

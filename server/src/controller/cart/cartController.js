@@ -1,19 +1,17 @@
 const Cart = require("../../model/cartModel");
 
-const VALID_TYPES = ["sticker", "pack"];
+const VALID_TYPES = ["sticker", "pack", "poster", "clothing"];
 
 /**
- * Accepts:
- * { itemType, itemId, quantity }
- *
- * Legacy:
- * { productId }
- * { packId }
+ * Accepts both the generic shape
+ *   { itemType, itemId, variantId, quantity }
+ * and the legacy per-type keys
+ *   { productId } / { packId } / { posterId } / { clothingId }
  */
-
 const parseLine = (body = {}, params = {}) => {
   let itemType = body.itemType;
   let itemId = body.itemId;
+  let variantId = body.variantId ?? null;
 
   if (!itemType) {
     if (body.productId || params.productId) {
@@ -22,28 +20,37 @@ const parseLine = (body = {}, params = {}) => {
     } else if (body.packId || params.packId) {
       itemType = "pack";
       itemId = body.packId ?? params.packId;
+    } else if (body.posterId || params.posterId) {
+      itemType = "poster";
+      itemId = body.posterId ?? params.posterId;
+    } else if (body.clothingId || params.clothingId) {
+      itemType = "clothing";
+      itemId = body.clothingId ?? params.clothingId;
     }
   }
 
-  return {
-    itemType,
-    itemId:
-      itemId === undefined || itemId === null || itemId === ""
-        ? null
-        : Number(itemId),
-  };
+  const toId = (value) =>
+    value === undefined || value === null || value === "" ? null : Number(value);
+
+  return { itemType, itemId: toId(itemId), variantId: toId(variantId) };
 };
 
 const validateLine = (line) => {
   if (!line.itemType || !VALID_TYPES.includes(line.itemType)) {
-    return "A valid item type is required (sticker or pack)";
+    return "A valid item type is required (sticker, pack, poster or clothing)";
   }
-
   if (!Number.isInteger(line.itemId) || line.itemId <= 0) {
     return "A valid item id is required";
   }
-
+  if (line.variantId !== null && !Number.isInteger(line.variantId)) {
+    return "A valid variant id is required";
+  }
   return null;
+};
+
+const serverError = (res, label, error) => {
+  console.error(label, error);
+  res.status(500).json({ message: error.message || "Internal server error" });
 };
 
 // ADD TO CART
@@ -66,7 +73,7 @@ exports.addToCart = async (req, res) => {
       });
     }
 
-    const resolved = await Cart.resolveLine(line.itemType, line.itemId);
+    const resolved = await Cart.resolveLine(line.itemType, line.itemId, line.variantId);
 
     if (!resolved) {
       return res.status(404).json({
@@ -81,9 +88,7 @@ exports.addToCart = async (req, res) => {
     }
 
     const cart = await Cart.getOrCreateCart(userId);
-
     const existing = await Cart.findLine(cart.id, line);
-
     const newQuantity = (existing?.quantity || 0) + quantity;
 
     if (Number(resolved.stock) < newQuantity) {
@@ -95,10 +100,7 @@ exports.addToCart = async (req, res) => {
     if (existing) {
       await Cart.updateLine(cart.id, line, newQuantity);
     } else {
-      await Cart.addLine(cart.id, {
-        ...line,
-        quantity,
-      });
+      await Cart.addLine(cart.id, { ...line, quantity });
     }
 
     const data = await Cart.getCartWithItems(userId);
@@ -108,17 +110,9 @@ exports.addToCart = async (req, res) => {
       data,
     });
   } catch (error) {
-  console.error("ADD TO CART ERROR:", error);
-
-  res.status(500).json({
-    message: error.message,
-    code: error.code,
-    detail: error.detail,
-    table: error.table,
-    column: error.column,
-  });
-}
-;
+    serverError(res, "Add to cart error:", error);
+  }
+};
 
 // GET CART
 exports.getCart = async (req, res) => {
@@ -127,11 +121,7 @@ exports.getCart = async (req, res) => {
 
     res.status(200).json({ data });
   } catch (error) {
-    console.error("Get cart error:", error);
-
-    res.status(500).json({
-      message: error.message,
-    });
+    serverError(res, "Get cart error:", error);
   }
 };
 
@@ -154,7 +144,6 @@ exports.updateCart = async (req, res) => {
     }
 
     const cart = await Cart.getOrCreateCart(req.user.id);
-
     const existing = await Cart.findLine(cart.id, line);
 
     if (!existing) {
@@ -163,7 +152,7 @@ exports.updateCart = async (req, res) => {
       });
     }
 
-    const resolved = await Cart.resolveLine(line.itemType, line.itemId);
+    const resolved = await Cart.resolveLine(line.itemType, line.itemId, line.variantId);
 
     if (
       !resolved ||
@@ -184,11 +173,7 @@ exports.updateCart = async (req, res) => {
       data,
     });
   } catch (error) {
-    console.error("Update cart error:", error);
-
-    res.status(500).json({
-      message: error.message,
-    });
+    serverError(res, "Update cart error:", error);
   }
 };
 
@@ -213,11 +198,7 @@ exports.removeFromCart = async (req, res) => {
       data,
     });
   } catch (error) {
-    console.error("Remove from cart error:", error);
-
-    res.status(500).json({
-      message: error.message,
-    });
+    serverError(res, "Remove from cart error:", error);
   }
 };
 
@@ -232,11 +213,6 @@ exports.clearCart = async (req, res) => {
       message: "Cart cleared successfully",
     });
   } catch (error) {
-    console.error("Clear cart error:", error);
-
-    res.status(500).json({
-      message: error.message,
-    });
+    serverError(res, "Clear cart error:", error);
   }
-};
 };
