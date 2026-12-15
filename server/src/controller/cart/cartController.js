@@ -108,13 +108,17 @@ exports.addToCart = async (req, res) => {
       data,
     });
   } catch (error) {
-    console.error("Add to cart error:", error);
+  console.error("ADD TO CART ERROR:", error);
 
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-};
+  res.status(500).json({
+    message: error.message,
+    code: error.code,
+    detail: error.detail,
+    table: error.table,
+    column: error.column,
+  });
+}
+;
 
 // GET CART
 exports.getCart = async (req, res) => {
@@ -234,4 +238,5 @@ exports.clearCart = async (req, res) => {
       message: error.message,
     });
   }
+};
 };
