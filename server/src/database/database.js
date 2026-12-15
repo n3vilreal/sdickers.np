@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const db = require("./knex");
 const User = require("../model/userModel");
+const { ensureUnifiedSchema } = require("./schemaRepair");
 
 let bootstrapped = false;
 let ready = false;
@@ -69,6 +70,7 @@ exports.connectDatabase = async () => {
     throw lastError;
   }
   console.log(`Database connected: ${target()}`);
+  await ensureUnifiedSchema();
   await createAdminIfMissing();
   return db;
 };

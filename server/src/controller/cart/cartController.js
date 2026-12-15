@@ -50,7 +50,9 @@ const validateLine = (line) => {
 
 const serverError = (res, label, error) => {
   console.error(label, error);
-  res.status(500).json({ message: error.message || "Internal server error" });
+  // Never expose raw SQL/Postgres errors to clients; they can reveal schema,
+  // table names, and connection details.
+  res.status(500).json({ message: "Could not update the cart. Please try again." });
 };
 
 // ADD TO CART
