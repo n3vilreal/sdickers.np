@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api";
 import { isLoggedIn } from "../auth";
 import StickerCard from "../cards/StickerCard";
 
 export default function Marketplace() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [category, setCategory] = useState("all");
-  const [sort, setSort] = useState("");
+  const [category, setCategory] = useState(searchParams.get("category") || "all");
+  const [sort, setSort] = useState(searchParams.get("sort") || "");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -28,6 +30,27 @@ export default function Marketplace() {
     fetchProducts();
   }, []);
 
+  // Keep state in sync when navigating (e.g. from navbar search / trending cards)
+  useEffect(() => {
+    const nextCategory = searchParams.get("category") || "all";
+    const nextSort = searchParams.get("sort") || "";
+    const nextSearch = searchParams.get("search") || "";
+    setCategory((prev) => (prev === nextCategory ? prev : nextCategory));
+    setSort((prev) => (prev === nextSort ? prev : nextSort));
+    setSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+  }, [searchParams]);
+
+  // Reflect current filters in the URL so the page is shareable/bookmarkable
+  useEffect(() => {
+    const next = {};
+    if (category && category !== "all") next.category = category;
+    if (sort) next.sort = sort;
+    if (search.trim()) next.search = search.trim();
+    const current = searchParams.toString();
+    const target = new URLSearchParams(next).toString();
+    if (current !== target) setSearchParams(next, { replace: true });
+  }, [category, sort, search, searchParams, setSearchParams]);
+
   const categories = [
     "all",
     ...new Set(products.map((p) => p.productCategory).filter(Boolean)),
@@ -36,6 +59,11 @@ export default function Marketplace() {
   const visible = products.filter((p) => {
     if (category !== "all" && p.productCategory !== category) return false;
     if (p.productStatus === "unavailable") return false;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      const hay = `${p.productName || ""} ${p.productCategory || ""} ${p.productDescription || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 
@@ -44,6 +72,7 @@ export default function Marketplace() {
     const priceB = Number(b.productPrice) || 0;
     if (sort === "priceAsc") return priceA - priceB;
     if (sort === "priceDesc") return priceB - priceA;
+    if (sort === "latest") return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     return 0;
   });
 
@@ -123,20 +152,29 @@ export default function Marketplace() {
         </div>
 
         <div className="flex flex-col w-full md:w-[85%] px-0 md:px-16">
-          <div className="flex flex-row justify-between w-full items-center gap-x-4">
+          <div className="flex flex-col sm:flex-row justify-between w-full items-start sm:items-center gap-4">
             <div className="flex flex-col">
               <span className="text-xl sm:text-2xl text-white font-semibold">SHOP ALL</span>
               <span className="text-xs text-[#515151]">
                 Showing {sorted.length} sticker{sorted.length === 1 ? "" : "s"}
+                {search.trim() ? ` for "${search.trim()}"` : ""}
+                {category !== "all" ? ` in ${category}` : ""}
               </span>
             </div>
-            <div className="flex justify-center items-center flex-shrink-0">
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search stickers..."
+                className="text-white text-xs font-semibold px-4 h-10 rounded-xl border border-[#2e2e2e] bg-[#181818] outline-none focus:border-[#00ff66] w-full sm:w-56"
+              />
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="text-white text-xs font-semibold p-2 sm:p-3 rounded-xl border-1 border-[#2e2e2e] bg-[#181818] cursor-pointer"
+                className="text-white text-xs font-semibold p-2 sm:p-3 rounded-xl border border-[#2e2e2e] bg-[#181818] cursor-pointer flex-shrink-0"
               >
                 <option value="">FEATURED</option>
+                <option value="latest">LATEST</option>
                 <option value="priceAsc">PRICE: LOW TO HIGH</option>
                 <option value="priceDesc">PRICE: HIGH TO LOW</option>
               </select>
@@ -146,13 +184,16 @@ export default function Marketplace() {
           {sorted.length === 0 ? (
             <div className="flex flex-col items-start gap-4 mt-10">
               <span className="text-[#8a8a8a] text-sm">
-                {category === "all"
-                  ? "No stickers available yet. Check back soon!"
-                  : `No stickers found in "${category}".`}
+                {search.trim() || category !== "all"
+                  ? `No stickers found${search.trim() ? ` for "${search.trim()}"` : ""}${category !== "all" ? ` in "${category}"` : ""}.`
+                  : "No stickers available yet. Check back soon!"}
               </span>
-              {category !== "all" && (
+              {(category !== "all" || search.trim()) && (
                 <button
-                  onClick={() => setCategory("all")}
+                  onClick={() => {
+                    setCategory("all");
+                    setSearch("");
+                  }}
                   className="h-10 px-6 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer"
                 >
                   VIEW ALL STICKERS

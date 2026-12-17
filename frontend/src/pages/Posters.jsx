@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api";
 import { isLoggedIn } from "../auth";
 import ProductCard from "../cards/ProductCard";
 
 export default function Posters() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [posters, setPosters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
+  const [sort, setSort] = useState(searchParams.get("sort") || "");
 
   const fetchPosters = async () => {
     setLoading(true);
@@ -28,6 +29,22 @@ export default function Posters() {
   useEffect(() => {
     fetchPosters();
   }, []);
+
+  useEffect(() => {
+    const nextSearch = searchParams.get("search") || "";
+    const nextSort = searchParams.get("sort") || "";
+    setSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+    setSort((prev) => (prev === nextSort ? prev : nextSort));
+  }, [searchParams]);
+
+  useEffect(() => {
+    const next = {};
+    if (sort) next.sort = sort;
+    if (search.trim()) next.search = search.trim();
+    const current = searchParams.toString();
+    const target = new URLSearchParams(next).toString();
+    if (current !== target) setSearchParams(next, { replace: true });
+  }, [sort, search, searchParams, setSearchParams]);
 
   const visible = posters
     .filter((p) => {

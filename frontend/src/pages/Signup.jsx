@@ -3,8 +3,9 @@ import api from "../api";
 import { MdWorkspacePremium } from "react-icons/md";
 import { IoIosStar } from "react-icons/io";
 import { PiStickerFill } from "react-icons/pi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import LeftImage from "../assets/images/signup-left.png";
+
 export default function Signup() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -15,12 +16,14 @@ export default function Signup() {
     confirmPassword: "",
   });
   const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
+
   const handleSignup = async (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
@@ -49,10 +52,11 @@ export default function Signup() {
       setLoading(false);
     }
   };
+
   return (
     <div className="w-screen min-h-screen flex flex-col md:flex-row bg-black">
       <div
-        className="hidden md:flex h-full w-[50%] flex-col justify-center p-28"
+        className="hidden md:flex min-h-screen w-[50%] flex-col justify-center p-28 bg-cover bg-center"
         style={{ backgroundImage: `url(${LeftImage})` }}
       >
         <span className="text-xl text-white font-bold mb-7">SDICKERS</span>
@@ -79,8 +83,9 @@ export default function Signup() {
           </div>
         </div>
       </div>
-      <div className="min-h-screen md:h-full w-full md:w-[50%] bg-[#111111] flex items-center justify-center px-6 py-12 md:py-0">
-        <form onSubmit={handleSignup} className="flex flex-col gap-y-5 w-full sm:w-[50%]">
+
+      <div className="min-h-screen w-full md:w-[50%] bg-[#111111] flex items-center justify-center px-6 py-12">
+        <form onSubmit={handleSignup} className="flex flex-col gap-y-5 w-full max-w-md">
           <div className="flex flex-col">
             <span className="text-3xl text-white font-semibold">
               JOIN SDICKERS
@@ -89,73 +94,89 @@ export default function Signup() {
               CREATE YOUR PROFILE TO START YOUR COLLECTION
             </span>
           </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="text-[10px] text-[#8a8a8a]">FULL NAME</span>
-            <input
-              type="text"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Hari Bahadur"
-              required
-              className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] text-white px-4 text-sm"
-            />
+
+          <div className="flex flex-col gap-y-4">
+            <div className="flex flex-col gap-y-2">
+              <span className="text-[10px] text-[#8a8a8a]">USERNAME</span>
+              <input
+                type="text"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="collector123"
+                required
+                className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] placeholder-[#515151] text-white px-4 text-sm w-full"
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-2">
+              <span className="text-[10px] text-[#8a8a8a]">EMAIL ADDRESS</span>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="example@email.com"
+                required
+                className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] placeholder-[#515151] text-white px-4 text-sm w-full"
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-2">
+              <span className="text-[10px] text-[#8a8a8a]">PHONE NUMBER</span>
+              <input
+                type="text"
+                name="phoneNumber"
+                value={formData.phoneNumber}
+                onChange={handleChange}
+                placeholder="98XXXXXXXX"
+                required
+                className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] placeholder-[#515151] text-white px-4 text-sm w-full"
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-2">
+              <span className="text-[10px] text-[#8a8a8a]">PASSWORD</span>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+                required
+                className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] placeholder-[#515151] text-white px-4 text-sm w-full"
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-2">
+              <span className="text-[10px] text-[#8a8a8a]">CONFIRM PASSWORD</span>
+              <input
+                type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                placeholder="••••••••"
+                required
+                className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] placeholder-[#515151] text-white px-4 text-sm w-full"
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="text-[10px] text-[#8a8a8a]">EMAIL ADDRESS</span>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="example@email.com"
-              required
-              className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] text-white px-4 text-sm"
-            />
-          </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="text-[10px] text-[#8a8a8a]">PHONE NUMBER</span>
-            <input
-              type="text"
-              name="phoneNumber"
-              value={formData.phoneNumber}
-              onChange={handleChange}
-              placeholder="98XXXXXXXX"
-              required
-              className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] text-white px-4 text-sm"
-            />
-          </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="text-[10px] text-[#8a8a8a]">PASSWORD</span>
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="••••••••"
-              required
-              className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] text-white px-4 text-sm"
-            />
-          </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="text-[10px] text-[#8a8a8a]">CONFIRM PASSWORD</span>
-            <input
-              type="password"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="••••••••"
-              required
-              className="border border-[#8a8a8a] rounded-[10px] h-12 bg-[#181818] text-white px-4 text-sm"
-            />
-          </div>
+
           <button
             type="submit"
             disabled={loading}
-            className="bg-white h-10 rounded-[10px] text-xs font-semibold hover:text-[#00ff66] duration-300 hover:bg-black hover:border hover:border-[#00ff66] disabled:opacity-50"
+            className="rounded-[10px] w-full h-12 bg-[#00ff66] text-black font-bold cursor-pointer hover:bg-[#00cc52] transition disabled:opacity-60"
           >
-            {loading ? "CREATING ACCOUNT..." : "CREATE MY ACCOUNT"}
+            {loading ? "SIGNING UP..." : "SIGN UP"}
           </button>
+
+          <span className="text-[#8a8a8a] text-[10px] self-center">
+            ALREADY A COLLECTOR?{" "}
+            <Link to="/login" className="text-[#00ff66] cursor-pointer">LOG IN</Link>
+          </span>
+          <span className="text-[#8a8a8a] text-[10px] self-center">
+            © 2026 SDICKERS, Stick Culture
+          </span>
         </form>
       </div>
     </div>

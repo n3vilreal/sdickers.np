@@ -84,10 +84,10 @@ export default function Checkout() {
   return (
     <div className="w-screen min-h-screen bg-[#111111] py-12 px-6 md:px-24">
       <h1 className="text-3xl font-bold text-white mb-8">CHECKOUT</h1>
-      <div className="flex flex-col lg:flex-row gap-10">
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-10">
         <form
           onSubmit={placeOrder}
-          className="flex-1 flex flex-col gap-5 bg-[#181818] border border-[#2e2e2e] rounded-2xl p-6"
+          className="flex-1 flex flex-col gap-5 bg-[#181818] border border-[#2e2e2e] rounded-2xl p-4 sm:p-6"
         >
           <span className="text-white font-semibold">DELIVERY DETAILS</span>
           <Field

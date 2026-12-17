@@ -8,9 +8,12 @@ export default function Navbar() {
   const location = useLocation();
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
     setUser(isLoggedIn() ? getUser() : null);
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [location]);
   const handleLogout = async () => {
     try {
@@ -25,7 +28,15 @@ export default function Navbar() {
   };
   const go = (path) => {
     setMenuOpen(false);
+    setSearchOpen(false);
     navigate(path);
+  };
+  const submitSearch = (e) => {
+    e?.preventDefault();
+    const q = searchTerm.trim();
+    setSearchOpen(false);
+    setMenuOpen(false);
+    navigate(q ? `/marketplace?search=${encodeURIComponent(q)}` : "/marketplace");
   };
   return (
     <div className="min-h-12.5 w-screen bg-black text-white sticky top-0 z-50">
@@ -110,11 +121,18 @@ export default function Navbar() {
             LOG OUT
           </button>
         )}
-        <FaSearch
-          className="cursor-pointer hover:text-[#00ff66]"
-          onClick={() => go("/marketplace")}
+        <button
+          className="cursor-pointer hover:text-[#00ff66] flex items-center"
+          onClick={() => {
+            setSearchOpen((v) => !v);
+            setMenuOpen(false);
+          }}
+          aria-label="Search"
           title="Search stickers"
-        />
+          type="button"
+        >
+          <FaSearch />
+        </button>
         <FaShoppingCart
           className="cursor-pointer hover:text-[#00ff66]"
           onClick={() => go(isLoggedIn() ? "/cart" : "/login")}
@@ -129,6 +147,25 @@ export default function Navbar() {
         </button>
       </div>
     </div>
+    {searchOpen && (
+      <div className="bg-black border-t border-[#2e2e2e] px-4 md:px-10 py-3">
+        <form onSubmit={submitSearch} className="flex items-center gap-3 max-w-3xl mx-auto">
+          <input
+            autoFocus
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search stickers by name, category..."
+            className="flex-1 h-10 px-4 rounded-lg border border-[#2e2e2e] bg-[#111111] text-white text-sm placeholder-[#515151] outline-none focus:border-[#00ff66]"
+          />
+          <button
+            type="submit"
+            className="h-10 px-5 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer hover:bg-white duration-300"
+          >
+            SEARCH
+          </button>
+        </form>
+      </div>
+    )}
     {menuOpen && (
       <div className="md:hidden bg-black border-t border-[#2e2e2e] px-6 py-4 flex flex-col gap-y-4 text-sm">
         <span className="hover:text-[#00ff66] cursor-pointer duration-500" onClick={() => go("/marketplace")}>DROPS</span>

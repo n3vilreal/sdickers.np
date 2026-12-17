@@ -78,8 +78,8 @@ export default function PackDetail() {
   const stickerCount = stickers.length;
   return (
     <div className="w-screen min-h-screen bg-[#111111] py-12 px-6 md:px-24">
-      <div className="flex flex-col md:flex-row gap-12">
-        <div className="w-full md:w-[45%] bg-white rounded-2xl flex items-center justify-center p-10 h-[420px] relative">
+      <div className="flex flex-col md:flex-row gap-8 md:gap-12">
+        <div className="w-full md:w-[45%] bg-white rounded-2xl flex items-center justify-center p-6 md:p-10 h-[300px] sm:h-[360px] md:h-[420px] relative">
           <img
             src={pack.packImage || PLACEHOLDER}
             alt={pack.packName}

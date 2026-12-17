@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api";
 import { isLoggedIn } from "../auth";
 import ProductCard from "../cards/ProductCard";
 
 export default function Clothing() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [category, setCategory] = useState("all");
-  const [sort, setSort] = useState("");
+  const [category, setCategory] = useState(searchParams.get("category") || "all");
+  const [sort, setSort] = useState(searchParams.get("sort") || "");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
 
   const fetchClothing = async () => {
     setLoading(true);
@@ -29,6 +31,25 @@ export default function Clothing() {
     fetchClothing();
   }, []);
 
+  useEffect(() => {
+    const nextCategory = searchParams.get("category") || "all";
+    const nextSort = searchParams.get("sort") || "";
+    const nextSearch = searchParams.get("search") || "";
+    setCategory((prev) => (prev === nextCategory ? prev : nextCategory));
+    setSort((prev) => (prev === nextSort ? prev : nextSort));
+    setSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+  }, [searchParams]);
+
+  useEffect(() => {
+    const next = {};
+    if (category && category !== "all") next.category = category;
+    if (sort) next.sort = sort;
+    if (search.trim()) next.search = search.trim();
+    const current = searchParams.toString();
+    const target = new URLSearchParams(next).toString();
+    if (current !== target) setSearchParams(next, { replace: true });
+  }, [category, sort, search, searchParams, setSearchParams]);
+
   const categories = [
     "all",
     ...new Set(items.map((c) => c.clothingCategory).filter(Boolean)),
@@ -38,6 +59,11 @@ export default function Clothing() {
     .filter((c) => {
       if (c.clothingStatus === "unavailable") return false;
       if (category !== "all" && c.clothingCategory !== category) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        const hay = `${c.clothingName || ""} ${c.clothingCategory || ""} ${c.clothingDescription || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     })
     .sort((a, b) => {
@@ -129,20 +155,28 @@ export default function Clothing() {
         </div>
 
         <div className="flex flex-col w-full md:w-[85%] px-0 md:px-16">
-          <div className="flex flex-row justify-between w-full items-center gap-x-4">
+          <div className="flex flex-col sm:flex-row justify-between w-full items-start sm:items-center gap-4">
             <div className="flex flex-col">
               <span className="text-xl sm:text-2xl text-white font-semibold">
                 CLOTHING
               </span>
               <span className="text-xs text-[#515151]">
                 Showing {visible.length} item{visible.length === 1 ? "" : "s"}
+                {search.trim() ? ` for "${search.trim()}"` : ""}
+                {category !== "all" ? ` in ${category}` : ""}
               </span>
             </div>
-            <div className="flex justify-center items-center flex-shrink-0">
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search clothing..."
+                className="text-white text-xs font-semibold px-4 h-10 rounded-xl border border-[#2e2e2e] bg-[#181818] outline-none focus:border-[#00ff66] w-full sm:w-56"
+              />
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="text-white text-xs font-semibold p-2 sm:p-3 rounded-xl border border-[#2e2e2e] bg-[#181818] cursor-pointer"
+                className="text-white text-xs font-semibold p-2 sm:p-3 rounded-xl border border-[#2e2e2e] bg-[#181818] cursor-pointer flex-shrink-0"
               >
                 <option value="">FEATURED</option>
                 <option value="latest">LATEST</option>
@@ -155,13 +189,13 @@ export default function Clothing() {
           {visible.length === 0 ? (
             <div className="flex flex-col items-start gap-4 mt-10">
               <span className="text-[#8a8a8a] text-sm">
-                {category === "all"
-                  ? "No clothing available yet. Check back soon!"
-                  : `No clothing found in "${category}".`}
+                {search.trim() || category !== "all"
+                  ? `No clothing found${search.trim() ? ` for "${search.trim()}"` : ""}${category !== "all" ? ` in "${category}"` : ""}.`
+                  : "No clothing available yet. Check back soon!"}
               </span>
-              {category !== "all" && (
+              {(category !== "all" || search.trim()) && (
                 <button
-                  onClick={() => setCategory("all")}
+                  onClick={() => { setCategory("all"); setSearch(""); }}
                   className="h-10 px-6 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer"
                 >
                   VIEW ALL CLOTHING
