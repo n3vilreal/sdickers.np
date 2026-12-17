@@ -38,9 +38,10 @@ const normaliseVariants = (variants) =>
 
 exports.getAllPosters = async (req, res) => {
   try {
-    const { search, minPrice, maxPrice, sort } = req.query;
+    const { search, material, minPrice, maxPrice, sort } = req.query;
     const filter = {};
     if (search) filter.poster_name = search;
+    if (material) filter.poster_material = material;
     if (minPrice || maxPrice) {
       filter.poster_price = {};
       if (minPrice) filter.poster_price.$gte = Number(minPrice);

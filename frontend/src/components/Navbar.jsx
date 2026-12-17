@@ -10,6 +10,13 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const searchContext = location.pathname.startsWith("/posters")
+    ? { path: "/posters", label: "posters", placeholder: "Search posters by name, material..." }
+    : location.pathname.startsWith("/clothing")
+    ? { path: "/clothing", label: "clothing", placeholder: "Search clothing by name, category..." }
+    : { path: "/marketplace", label: "stickers", placeholder: "Search stickers by name, category..." };
+
   useEffect(() => {
     setUser(isLoggedIn() ? getUser() : null);
     setMenuOpen(false);
@@ -36,7 +43,7 @@ export default function Navbar() {
     const q = searchTerm.trim();
     setSearchOpen(false);
     setMenuOpen(false);
-    navigate(q ? `/marketplace?search=${encodeURIComponent(q)}` : "/marketplace");
+    navigate(q ? `${searchContext.path}?search=${encodeURIComponent(q)}` : searchContext.path);
   };
   return (
     <div className="min-h-12.5 w-screen bg-black text-white sticky top-0 z-50">
@@ -154,14 +161,14 @@ export default function Navbar() {
             autoFocus
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search stickers by name, category..."
+            placeholder={searchContext.placeholder}
             className="flex-1 h-10 px-4 rounded-lg border border-[#2e2e2e] bg-[#111111] text-white text-sm placeholder-[#515151] outline-none focus:border-[#00ff66]"
           />
           <button
             type="submit"
             className="h-10 px-5 rounded-lg bg-[#00ff66] text-black text-xs font-semibold cursor-pointer hover:bg-white duration-300"
           >
-            SEARCH
+            SEARCH {searchContext.label.toUpperCase()}
           </button>
         </form>
       </div>

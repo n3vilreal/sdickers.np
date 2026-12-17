@@ -22,6 +22,9 @@ const all = (filter = {}, sort = {}) =>
       if (filter.poster_name) {
         builder.where("poster_name", "~*", filter.poster_name);
       }
+      if (filter.poster_material) {
+        builder.where("poster_material", filter.poster_material);
+      }
       if (filter.poster_status) {
         builder.where("poster_status", filter.poster_status);
       }
